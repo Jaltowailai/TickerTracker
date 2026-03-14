@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticker Tracker - AI Financial Analysis</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body dir="rtl">
+  <div class="app-container">
+    <nav class="sidebar">
+      <div class="logo">
+        <img src="logo.png" alt="Ticker Tracker Logo" class="brand-logo">
+      </div>
+      
+      <div class="nav-group">
+        <div class="nav-group-title" data-key="groupMarket">MARKET DATA</div>
+        <ul class="nav-links">
+          <li class="active">
+            <a href="#" data-view="dashboard">
+              <span class="nav-icon">📊</span>
+              <span data-key="navDashboard">Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" data-view="markets">
+              <span class="nav-icon">📈</span>
+              <span data-key="navMarkets">Markets</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" data-view="news">
+              <span class="nav-icon">📰</span>
+              <span data-key="navNews">News & Sentiment</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title" data-key="groupAnalysis">AI ANALYSIS</div>
+        <ul class="nav-links">
+          <li>
+            <a href="#" data-view="predictions">
+              <span class="nav-icon">🔮</span>
+              <span data-key="navPredictions">AI Predictions</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" data-view="assistant">
+              <span class="nav-icon">🤖</span>
+              <span data-key="navAssistant">AI Assistant</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title" data-key="groupTools">PERSONAL TOOLS</div>
+        <ul class="nav-links">
+          <li>
+            <a href="#" data-view="portfolio">
+              <span class="nav-icon">💼</span>
+              <span data-key="navPortfolio">Virtual Portfolio</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" data-view="alerts">
+              <span class="nav-icon">🔔</span>
+              <span data-key="navAlerts">Smart Alerts</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" data-view="learning">
+              <span class="nav-icon">🎓</span>
+              <span data-key="navLearning">Learning Center</span>
+            </a>
+          </li>
+          <li id="navProfileItem" style="display:none;">
+            <a href="#" data-view="profile">
+              <span class="nav-icon">👤</span>
+              <span data-key="navProfile">My Account</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="search-bar-container">
+          <div class="search-bar">
+            <input type="text" id="globalSearch" placeholder="Search markets, assets, or news..." data-placeholder="searchPlaceholder">
+          </div>
+          <div class="search-results" id="searchResults" style="display: none;">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="langToggle" class="lang-btn">English</button>
+          <div class="market-status">
+            <span class="indicator open"></span> <span data-key="marketStatus">Tadawul: Open</span>
+          </div>
+          <div class="header-auth" id="headerAuth">
+            <button id="loginBtn" class="login-icon-btn" title="Login / Signup">
+              <span class="auth-icon">👤</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="view-content active-view" id="view-dashboard">
+        
+        <!-- Market Overview -->
+        <section class="widget-row highlight-row">
+          <div class="widget summary-card">
+            <h3 data-key="tasiIndex">TASI Index</h3>
+            <div class="value positive">10,942.00 Pts</div>
+            <div class="change">+0.11% <span class="trend">↑</span></div>
+          </div>
+          <div class="widget summary-card">
+            <h3 data-key="totalTurnover">Market Turnover</h3>
+            <div class="value">345M SAR</div>
+            <div class="change">-0.5% <span class="trend">↓</span></div>
+          </div>
+          <div class="widget summary-card">
+            <h3 data-key="marketSentiment">Market Sentiment</h3>
+            <div class="value bullish" data-key="uptrend">Uptrend</div>
+            <div class="score">78/100 AI Score</div>
+          </div>
+        </section>
+
+        <!-- Main Charts Area -->
+        <section class="widget-row main-charts">
+          <div class="widget chart-container large">
+            <div class="widget-header">
+              <h2 data-key="tasiPredictionTitle">TASI Trend Prediction (Next 7 Days)</h2>
+              <div class="controls" id="predictionControls">
+                <button class="active" data-range="7">7D</button>
+                <button data-range="30">1M</button>
+                <button data-range="90">3M</button>
+              </div>
+            </div>
+            <div style="position: relative; height: 300px; width: 100%;">
+              <canvas id="predictionChart"></canvas>
+            </div>
+          </div>
+          
+          <div class="widget list-container">
+            <div class="widget-header">
+              <h2 data-key="topAiPicks">Top AI Picks</h2>
+            </div>
+            <ul class="stock-list" id="aiPicksList">
+              <!-- Populated by JS -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- Secondary Data Area -->
+        <section class="widget-row secondary-data">
+           <div class="widget list-container">
+              <div class="widget-header">
+                <h2 data-key="macroIndicators">Macro Indicators</h2>
+              </div>
+              <ul class="macro-list" id="macroList">
+                <li><span class="label">Brent Crude:</span> <span class="val positive">$82.40 (+0.8%)</span></li>
+                <li><span class="label">SAIBOR (3M):</span> <span class="val">6.2% (Steady)</span></li>
+                <li><span class="label">Inflation (YoY):</span> <span class="val">1.6%</span></li>
+              </ul>
+           </div>
+           
+           <div class="widget news-container">
+            <div class="widget-header">
+              <h2 data-key="latestNews">Latest News Sentiment</h2>
+            </div>
+            <div class="news-list" id="newsList">
+               <!-- Populated by JS -->
+            </div>
+           </div>
+        </section>
+      </div>
+
+      <!-- MARKETS VIEW -->
+      <div class="view-content" id="view-markets">
+        <header class="view-header">
+          <h2 data-key="marketAnalysis">Market Data & Analysis</h2>
+          <div class="filters">
+             <button class="active" data-key="filterAll">All</button>
+             <button data-key="filterStocks">Stocks</button>
+             <button data-key="filterCommodities">Commodities</button>
+             <button data-key="filterIndices">Indices</button>
+             <button data-key="filterCurrencies">Currencies</button>
+          </div>
+        </header>
+        
+        <div class="widget">
+           <table class="data-table" id="marketsTable">
+             <thead>
+               <tr>
+                 <th data-key="assetHdr">Asset</th>
+                 <th data-key="openHdr">Open</th>
+                 <th data-key="highHdr">High</th>
+                 <th data-key="lowHdr">Low</th>
+                 <th data-key="closeHdr">Close</th>
+                 <th data-key="vol">Volume</th>
+                 <th data-key="watch">Watch</th>
+               </tr>
+             </thead>
+             <tbody>
+               <!-- Populated by JS -->
+             </tbody>
+           </table>
+        </div>
+      </div>
+
+      <!-- AI PREDICTIONS VIEW -->
+      <div class="view-content" id="view-predictions">
+        <header class="view-header">
+          <h2 data-key="aiForecasts">AI Forecasts & Probabilities</h2>
+        </header>
+        
+        <div class="widget-row">
+           <div class="widget list-container" style="flex: 1;">
+              <h3 data-key="selectAssetDetails">Select Asset for detailed prediction</h3>
+              <ul class="stock-list" id="predictionAssetList">
+                <!-- Populated by JS (reuse mock stocks) -->
+              </ul>
+           </div>
+           <div class="widget chart-container large" style="flex: 2;">
+              <div class="prediction-header-info">
+                 <h3 id="selectedPredictAsset">TASI - Saudi Stock Exchange</h3>
+                 <div class="prob-badge">75% Probability of Rise</div>
+              </div>
+              <div style="position: relative; height: 350px; width: 100%;">
+                <canvas id="detailedPredictionChart"></canvas>
+              </div>
+           </div>
+        </div>
+      </div>
+
+      <!-- NEWS & SENTIMENT VIEW -->
+      <div class="view-content" id="view-news">
+        <header class="view-header">
+          <h2 data-key="globalNews">Global News & AI Sentiment</h2>
+          <div class="filters">
+             <button class="active" data-key="filterLatest">Latest</button>
+             <button data-key="filterMacro">Macro</button>
+             <button data-key="filterEnergy">Energy</button>
+             <button data-key="filterTech">Tech</button>
+          </div>
+        </header>
+        
+        <div class="widget news-page-container">
+           <div class="news-list extensive" id="fullNewsList">
+             <!-- Populated by JS -->
+           </div>
+        </div>
+      </div>
+
+      <!-- SMART ALERTS VIEW -->
+      <div class="view-content" id="view-alerts">
+        <header class="view-header">
+          <h2 data-key="smartAlertsTitle">Smart Alerts Configurator</h2>
+          <button class="primary-btn" data-key="createAlert">+ Create Alert</button>
+        </header>
+        
+        <div class="widget-row">
+           <div class="widget list-container" style="flex: 2;">
+              <h3 data-key="activeAlerts">Active Alerts</h3>
+              <table class="data-table" id="alertsTable">
+                 <thead>
+                   <tr>
+                     <th data-key="targetAssetHdr">Target Asset</th>
+                     <th data-key="conditionHdr">Condition</th>
+                     <th data-key="notificationHdr">Notification</th>
+                     <th data-key="statusHdr">Status</th>
+                     <th data-key="actionHdr">Action</th>
+                   </tr>
+                 </thead>
+                 <tbody>
+                    <tr><td>Aramco (2222.SR)</td><td>Price Drops Below 30 SAR</td><td>Email + In-App</td><td><span class="status active-badge">Active</span></td><td><button class="delete-btn" title="Delete Alert">✖</button></td></tr>
+                    <tr><td>TASI Index</td><td>Volatility > 5%</td><td>In-App</td><td><span class="status active-badge">Active</span></td><td><button class="delete-btn" title="Delete Alert">✖</button></td></tr>
+                 </tbody>
+              </table>
+           </div>
+           
+           <div class="widget list-container" style="flex: 1;">
+              <h3 data-key="recentHistory">Recent Triggered History</h3>
+              <ul class="stock-list history-list">
+                 <li><div>Brent Crude Alert triggered: +2%</div><div class="time">Today, 10:30 AM</div></li>
+                 <li><div>Al Rajhi Breakout: Volume Spike</div><div class="time">Yesterday, 2:15 PM</div></li>
+              </ul>
+           </div>
+        </div>
+      </div>
+      <!-- PROFILE VIEW -->
+      <div class="view-content" id="view-profile">
+        <header class="view-header">
+          <h2 data-key="myAccountTitle">My Account & Settings</h2>
+        </header>
+        
+        <div class="widget-row">
+           <div class="widget list-container" style="flex: 1;">
+              <h3 data-key="accountDetails">Account Details</h3>
+              <ul class="macro-list">
+                <li><span class="label" data-key="accName">Name:</span> <span class="val">Jouda Analyst</span></li>
+                <li><span class="label" data-key="accEmail">Email:</span> <span class="val">jouda@example.com</span></li>
+                <li><span class="label" data-key="accTier">Membership:</span> <span class="val positive">Pro Member</span></li>
+              </ul>
+              <button class="secondary-btn" style="margin-top:15px; width:100%;" data-key="btnEditProfile">Edit Profile</button>
+           </div>
+           
+           <div class="widget list-container" style="flex: 1;">
+              <h3 data-key="myInterests">My Interests & Followed Sectors</h3>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                <span class="status active-badge" style="background:var(--accent-glow);color:var(--accent-primary);">Energy</span>
+                <span class="status active-badge" style="background:var(--accent-glow);color:var(--accent-primary);">Financials</span>
+                <span class="status active-badge" style="background:var(--accent-glow);color:var(--accent-primary);">Technology</span>
+              </div>
+              <button class="secondary-btn" style="margin-top:15px; width:100%;" data-key="btnChangeInterests">Change Interests</button>
+           </div>
+        </div>
+
+        <div class="widget-row" style="margin-top: 2rem;">
+           <div class="widget list-container" style="flex: 2;">
+              <h3 data-key="myInvestments">My Portfolio (Invested Stocks)</h3>
+              <table class="data-table">
+                 <thead>
+                   <tr>
+                     <th data-key="assetHdr">Asset</th>
+                     <th data-key="sharesHdr">Shares</th>
+                     <th data-key="avgPriceHdr">Avg Price (SAR)</th>
+                     <th data-key="currentPriceHdr">Current Price (SAR)</th>
+                     <th data-key="profitHdr">Profit / Loss</th>
+                   </tr>
+                 </thead>
+                 <tbody>
+                    <tr><td>Saudi Aramco (2222.SR)</td><td>500</td><td>29.50</td><td>31.25</td><td><span style="color:var(--success);">+875.00 SAR (+5.9%)</span></td></tr>
+                    <tr><td>Al Rajhi Bank (1120.SR)</td><td>200</td><td>85.00</td><td>86.40</td><td><span style="color:var(--success);">+280.00 SAR (+1.6%)</span></td></tr>
+                 </tbody>
+              </table>
+           </div>
+        </div>
+      </div>
+      <!-- ASSET DETAILS VIEW -->
+      <div class="view-content" id="view-asset-details">
+        <header class="view-header">
+          <h2 id="detailAssetName">Asset Details</h2>
+          <button class="primary-btn" id="addToPortfolioBtn">+ Buy / Add to Portfolio</button>
+        </header>
+        
+        <div class="widget-row">
+           <div class="widget summary-card">
+              <h3 data-key="currentPriceHdr">Current Price</h3>
+              <div class="value" id="detailAssetPrice">-- SAR</div>
+           </div>
+           <div class="widget summary-card">
+              <h3 data-key="marketCapHdr">Market Cap</h3>
+              <div class="value" id="detailAssetCap">-- B SAR</div>
+           </div>
+           <div class="widget summary-card">
+              <h3 data-key="volumeHdr">Volume</h3>
+              <div class="value" id="detailAssetVolume">-- M</div>
+           </div>
+        </div>
+
+        <div class="widget chart-container large" style="margin-top: 1.5rem;">
+           <h3>Performance History</h3>
+           <div style="position: relative; height: 350px; width: 100%;">
+             <canvas id="assetDetailChart"></canvas>
+           </div>
+        </div>
+
+        <div class="widget" style="margin-top: 1.5rem;">
+           <h3 data-key="aiInsightHdr">AI Technical Insights</h3>
+           <p id="detailAiInsight" style="line-height: 1.6; color: var(--text-secondary);">Select an asset to see AI insights.</p>
+        </div>
+      </div>
+
+      <!-- VIRTUAL PORTFOLIO VIEW -->
+      <div class="view-content" id="view-portfolio">
+        <header class="view-header">
+          <h2 data-key="portfolioTitle">My Virtual Portfolio</h2>
+          <div class="header-tools">
+             <button class="primary-btn" id="portAddStockBtn" data-key="addStockBtn">+ Add Stock</button>
+          </div>
+          <div class="portfolio-stats">
+             <span data-key="totalValueHdr">Total Value:</span> <strong id="portTotalValue">0.00 SAR</strong>
+             <span style="margin-left: 20px;" data-key="totalPLHdr">Total P/L:</span> <strong id="portTotalPL" class="positive">0.00 SAR</strong>
+          </div>
+        </header>
+
+        <div class="widget">
+          <table class="data-table" id="portfolioTable">
+            <thead>
+              <tr>
+                <th data-key="assetHdr">Asset</th>
+                <th data-key="sharesHdr">Shares</th>
+                <th data-key="avgPriceHdr">Avg Price</th>
+                <th data-key="currentPriceHdr">Current Price</th>
+                <th data-key="profitHdr">P/L (SAR)</th>
+                <th data-key="actionHdr">Action</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LEARNING CENTER VIEW -->
+      <div class="view-content" id="view-learning">
+        <header class="view-header">
+          <h2 data-key="learningTitle">Interactive Learning Center</h2>
+          <div class="learning-progress">
+             <span data-key="progressLabel">My Progress:</span>
+             <div class="progress-bar-container">
+               <div class="progress-bar-fill" id="learningProgress" style="width: 0%;"></div>
+             </div>
+          </div>
+        </header>
+
+        <div class="learning-controls" style="margin-bottom: 2rem;">
+          <div class="level-selector" id="levelSelector" style="display: flex; gap: 10px; margin-bottom: 1.5rem;">
+            <button class="level-btn active" data-level="beginner" data-key="levelBeginner">Beginner</button>
+            <button class="level-btn locked" data-level="intermediate" data-key="levelIntermediate">Intermediate 🔒</button>
+            <button class="level-btn locked" data-level="advanced" data-key="levelAdvanced">Advanced 🔒</button>
+          </div>
+          <div class="learning-roadmap-container">
+            <div class="roadmap-line" id="roadmapLine"></div>
+            <div class="roadmap-steps" id="roadmapSteps">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="learning-layout">
+           <div class="lesson-sidebar" id="lessonSidebar">
+              <!-- Dynamically populated -->
+           </div>
+           
+           <div class="lesson-content" id="lessonDisplay">
+               <!-- Initial View: Getting Started -->
+               <div class="widget animate-fade-in" style="background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; text-align: center;">
+                 <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
+                 <h3 data-key="learnWelcomeTitle" style="color: var(--accent-primary); margin-bottom: 1rem;">Ready to Start Your Journey?</h3>
+                 <p data-key="learnWelcomeText" style="color: var(--text-secondary); margin-bottom: 2rem;">Select a lesson from the sidebar to begin learning about the Saudi Stock Market.</p>
+                 <button class="primary-btn" onclick="loadLesson('intro')">Start Lesson 1</button>
+               </div>
+            </div>
+
+            <!-- Success State -->
+            <div id="courseSuccess" style="display: none; text-align: center; padding: 3rem; background: rgba(16, 185, 129, 0.05); border: 2px dashed var(--success); border-radius: 16px; margin: 2rem;">
+               <div style="font-size: 4rem; margin-bottom: 1.5rem;">🏆</div>
+               <h2 style="color: var(--success); margin-bottom: 1rem;" data-key="courseCompleteTitle">Course Complete!</h2>
+               <p style="color: var(--text-secondary); margin-bottom: 2rem;" data-key="courseCompleteText">You've mastered the basics of TADAWUL. You are now a "Beginner Trader".</p>
+               <div class="badge" style="display: inline-block; padding: 10px 20px; background: var(--success); color: white; border-radius: 50px; font-weight: bold; font-size: 1.1rem;">Beginner Trader Badge Earned</div>
+            </div>
+        </div>
+      </div>
+
+      <!-- AI ASSISTANT VIEW -->
+      <div class="view-content" id="view-assistant">
+        <header class="view-header">
+          <h2 data-key="aiAssistantTitle">AI Investment Assistant</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;" data-key="aiAssistantSubtitle">Ask me anything about stocks or market trends.</p>
+        </header>
+
+        <div class="widget assistant-chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+              <span data-key="chatWelcome">Welcome! I am your AI Investment Assistant. How can I help you today?</span>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Ask about a stock (e.g., Why is Aramco rising?)" data-placeholder="chatPlaceholder">
+            <button id="sendChat" class="primary-btn" data-key="sendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-content">
+      <h2 id="loginModalTitle" data-key="loginModalTitle">Login / Signup</h2>
+      <input type="text" placeholder="Full Name" class="modal-input" id="authName" style="display: none;">
+      <input type="email" placeholder="Email Address" class="modal-input" id="authEmail">
+      <input type="password" placeholder="Password" class="modal-input" id="authPass">
+      <button class="primary-btn" id="submitAuth" style="width: 100%; margin-top: 10px;">Login</button>
+      <div style="margin-top: 15px; text-align: center; font-size: 0.9rem;">
+        <span id="authToggleText">Don't have an account?</span>
+        <a href="#" id="authToggleBtn" style="color: var(--accent-primary); font-weight: 600; text-decoration: none; margin-left: 5px;">Sign Up</a>
+      </div>
+      <button class="secondary-btn" id="cancelAuth" style="width: 100%; margin-top: 10px;">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="alertModal">
+    <div class="modal-content">
+      <h2 id="alertModalTitle">Create Alert</h2>
+      <input type="text" placeholder="Target Asset (e.g., TASI)" class="modal-input" id="alertAsset">
+      <select class="modal-input" id="alertCondition">
+        <option>Price Drops Below Threshold</option>
+        <option>Price Rises Above Threshold</option>
+        <option>Sentiment Becomes Downtrend</option>
+        <option>Volatility Spike</option>
+      </select>
+      <button class="primary-btn" id="submitAlert" style="width: 100%; margin-top: 10px;">Save Alert</button>
+      <button class="secondary-btn" id="cancelAlert" style="width: 100%; margin-top: 10px;">Cancel</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
